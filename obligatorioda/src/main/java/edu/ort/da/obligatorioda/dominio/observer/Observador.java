@@ -1,0 +1,7 @@
+package edu.ort.da.obligatorioda.dominio.observer;
+
+public interface Observador {
+
+	public void actualizar(Observable origen, Object evento);
+
+}

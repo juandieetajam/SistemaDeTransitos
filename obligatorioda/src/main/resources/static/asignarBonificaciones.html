@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asignar bonificaciones</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Segoe UI", sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #f4f7fb;
+            padding: 30px;
+            color: #222;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .title {
+            display: flex;
+            align-items: center;
+            font-size: 22px;
+            margin-bottom: 25px;
+            color: #123a63;
+            font-weight: 600;
+        }
+
+        .title .icon {
+            width: 16px;
+            height: 16px;
+            background: #0b5fb3;
+            border-radius: 3px;
+            margin-right: 8px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 5px;
+            font-weight: 600;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccd5e0;
+            border-radius: 5px;
+        }
+
+        .right-panel .search-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 18px;
+            border: 1px solid #e2e6ec;
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+            color: #1b3f66;
+        }
+
+        .card h4 {
+            margin: 18px 0 8px;
+            font-size: 15px;
+            color: #1b3f66;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        table th,
+        table td {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 1px solid #eef1f5;
+            font-size: 14px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #798da3;
+            padding: 15px 0;
+        }
+
+        .small {
+            font-size: 13px;
+            color: #5a6b80;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            padding: 10px 14px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn.primary {
+            background: #0b5fb3;
+            color: white;
+        }
+
+        .btn.full {
+            width: 100%;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 14px;
+            color: #7b8a9a;
+        }
+    </style>
+    <script src="vistaWeb.js"></script>
+</head>
+
+<body>
+    <script src="utilesVista.js"></script>
+    <div class="container">
+
+        <h2 class="title">
+            <span class="icon"></span>
+            Asignar bonificaciones
+        </h2>
+
+        <form id="formAsignarBonificacion" class="layout" onsubmit="asignarBonificacion(event)">
+
+            <!-- COLUMNA IZQUIERDA -->
+            <div class="left-panel">  
+                <label>Bonificaciones definidas</label>
+                <div id="divBonificaciones">
+
+                </div>
+
+                <label>Puestos definidos</label>
+                <div id="divPuestos">
+
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA -->
+            <div class="right-panel">
+                <label>Cédula de identidad</label>
+                <div class="search-row">
+                    <input type="text" id="ciPropietario" placeholder="Ingrese cédula del propietario">
+                    <button class="btn primary" onclick="buscarPropietario(event)">Buscar propietario</button>
+                </div>
+
+                <div class="card">
+                    <h3><strong>Propietario</strong></h3>
+                    <div id="divDatosPropietario">
+                        <p id="nombrePropietario"></p>
+                        <p id="estadoPropietario"></p>
+                    </div>
+
+                    <h4><strong>Bonificaciones asignadas</strong></h4>
+                    <div id="divBonificacionesAsignadas">
+
+                    </div>
+
+                    <h4><strong>Asignar nueva bonificación</strong></h4>
+                    <p class="small">Seleccione bonificación y puesto en las listas de la izquierda y luego asigne.</p>
+
+                    <button class="btn primary full" type="submit">Asignar bonificación</button>
+                </div>
+
+            </div>
+
+        </div>
+
+        <footer>© 2025 - Administración</footer>
+
+    </div>
+    <script>
+        // Usar urlIniciarVista para inicializar la vista automáticamente
+        urlIniciarVista = "/asignarBonificaciones/vistaConectada";
+
+        // Elementos del DOM
+        const formAsignarBonificacion = document.getElementById('formAsignarBonificacion');
+        const divBonificaciones = document.getElementById('divBonificaciones');
+        const divPuestos = document.getElementById('divPuestos');
+        const divDatosPropietario = document.getElementById('divDatosPropietario');
+        const nombrePropietario = document.getElementById('nombrePropietario');
+        const estadoPropietario = document.getElementById('estadoPropietario');
+        const inputCiPropietario = document.getElementById('ciPropietario');
+        const divBonificacionesAsignadas = document.getElementById('divBonificacionesAsignadas');
+
+        function mostrar_resultadoBonificaciones(bonificaciones) {
+            divBonificaciones.innerHTML = crearListaDesdeJson({
+                        data: bonificaciones,
+                        campoMostrar: 'nombreBonificacion',
+                        multiple : false,
+                        mostrarOpcionInicial : true, 
+                        id : 'posBonificacion'
+            });    
+        }
+
+        function mostrar_resultadoPuestos(puestos) {
+            const html = crearListaDesdeJson({
+                data: puestos,
+                campoMostrar: 'nombrePuesto',
+                multiple: false,
+                mostrarOpcionInicial: true,
+                id: 'posPuesto'
+            });
+            divPuestos.innerHTML = html;
+        }
+
+        function asignarBonificacion(event) {
+            event.preventDefault();
+            submit('/asignarBonificaciones/asignarBonificacion',
+                serializarFormulario('formAsignarBonificacion'),
+                'POST');
+        }
+
+        function mostrar_usuarioNoAutenticado(urlDestino) {
+			window.location.href = urlDestino;
+        }
+
+        function mostrar_datosPropietario(propietario) {
+            nombrePropietario.innerHTML = "<strong>Nombre:</strong> " + propietario.nombre + " " + propietario.cedula ;
+            estadoPropietario.innerHTML = "<strong>Estado:</strong> " + propietario.estado;
+            divBonificacionesAsignadas.innerHTML = crearTablaDesdeJson(propietario.bonificacionesPuestos);
+
+            //Limpiar campo cédula después de mostrar datos
+            inputCiPropietario.value = "";
+        }
+
+        function buscarPropietario(event) {
+            event.preventDefault();
+            submit('/asignarBonificaciones/obtenerDatosPropietario', 'cedula=' + encodeURIComponent(inputCiPropietario.value), 'POST');
+        }
+
+        function mostrar_limpiarFormulario() {
+            inputCiPropietario.value = '';
+            formAsignarBonificacion.reset();
+        }
+
+        async function mostrar_error(text) {
+            await mostrarMensaje(text);
+        }
+
+        async function excepcionDeAplicacion(text) {
+            inputCiPropietario.value = '';
+            await mostrarMensaje(text);
+        }
+
+    </script>
+</body>
+
+</html>

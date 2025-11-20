@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema Gestión de Peajes</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f8fb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            text-align: center;
+            background: #fff;
+            padding: 32px 28px 24px 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 400px;
+        }
+        .container h1 {
+            margin-bottom: 24px;
+            color: #2d3a4b;
+        }
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #4d94ff;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn:hover {
+            background: #337ab7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Sistema Gestión de Peajes</h1>
+        <div class="button-group">
+            <button class="btn" onclick="window.location.href='loginPropietario.html'">Login Propietario</button>
+            <button class="btn" onclick="window.location.href='loginAdministrador.html'">Login Administrador</button>
+        </div>
+    </div>
+</body>
+</html>

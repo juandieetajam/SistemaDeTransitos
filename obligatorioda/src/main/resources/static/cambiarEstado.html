@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cambiar estado de propietario</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f7fb;
+            color: #1d1d1d;
+            display: flex;
+            justify-content: center;
+            padding: 30px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        h2 {
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .icon {
+            width: 18px;
+            height: 18px;
+            background: #084cdf;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .subtitle {
+            color: #555;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: #fff;
+            padding: 18px 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        label {
+            font-size: 14px;
+            margin-top: 8px;
+            display: block;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 4px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 11px;
+            margin-top: 14px;
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        /* Botón buscar */
+        .btn-primary {
+            background: #084cdf;
+        }
+
+        .btn-primary:hover {
+            background: #063cb3;
+        }
+
+        /* Botón cambiar estado */
+        .btn-secondary {
+            background: #1f7a3a;
+        }
+
+        .btn-secondary:hover {
+            background: #145828;
+        }
+
+        .info {
+            font-size: 11px;
+            color: #555;
+            margin-top: 6px;
+        }
+
+        .resultado h3 {
+            margin-bottom: 10px;
+        }
+
+        .prop-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .prop-grid p {
+            font-size: 14px;
+            margin: 2px 0;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 13px;
+            color: #777;
+            margin-top: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 760px) {
+
+            .grid,
+            .prop-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <script src="vistaWeb.js"></script>
+</head>
+
+<body>
+    <script src="utilesVista.js"></script>
+    <div class="container">
+
+        <h2><span class="icon"></span> Cambiar estado de propietario</h2>
+        <p class="subtitle">Ingrese la cédula, revise el estado actual y seleccione un nuevo estado (datos de ejemplo).
+        </p>
+
+        <div class="grid">
+            <!-- Cédula -->
+            <div class="form-card card">
+                <label for="cedula">Cédula de identidad</label>
+                <input type="text" id="ciPropietario" placeholder="Ingrese cédula del propietario">
+
+                <button class="btn-primary" onclick= buscarPropietario(event) >Buscar</button>
+            </div>
+
+            <!-- Estados definidos -->
+            <div class="form-card card">
+                <label for="estado">Estados definidos</label>
+                <div id="divEstados">
+
+                </div>
+
+                <!-- <button class="btn-secondary" type="button" onclick = cambiarEstadoPropietario(event) >Cambiar estado</button> -->
+                <p class="info">El estado actual se mostrará preseleccionado.</p>
+            </div>
+        </div>
+
+        <!-- Resultado -->
+        <div class="card resultado">
+            <h3>Propietario</h3>
+            <div class="prop-grid">
+                <div id="divResultadoPropietario">
+
+                </div>
+            </div>
+        </div>
+
+        <footer>© 2025 – Administración</footer>
+    </div>
+
+    <script>
+        const inputCiPropietario = document.getElementById('ciPropietario');
+        const divEstados = document.getElementById('divEstados');
+        const divResultadoPropietario = document.getElementById('divResultadoPropietario');
+
+
+         function mostrar_usuarioNoAutenticado(urlDestino) {
+            window.location.href = urlDestino;
+        }
+
+        function buscarPropietario(event) {
+            event.preventDefault();
+            submit('/cambiarEstadoPropietario/obtenerDatosPropietario', 'cedula=' + encodeURIComponent(inputCiPropietario.value), 'POST');
+        }
+
+        //mostrar los resultados 
+        function mostrar_datosEstados(estado){ 
+            const html = crearListaDesdeJson({
+                data: estado.listaEstados,
+                campoMostrar: 'nombreEstado',
+                multiple: false,
+                mostrarOpcionInicial: false,
+                id: 'posEstado'
+            });
+            divEstados.innerHTML = html + `
+            <button class="btn-secondary" type="button" onclick="cambiarEstadoPropietario(event)">Cambiar estado</button>
+            `;
+            console.log(estado.posEstadoPropietario);
+            document.getElementById('posEstado').value = String(estado.posEstadoPropietario);
+        }
+
+        function mostrar_datosPropietario(propietarioDto) {
+            divResultadoPropietario.innerHTML = `
+                <p><strong>Nombre:</strong> ${propietarioDto.nombre}</p>
+                <p><strong>Cédula:</strong> ${propietarioDto.cedula}</p>
+                <p><strong>Estado actual:</strong> ${propietarioDto.estado}</p>
+            `;
+        }
+
+        function cambiarEstadoPropietario(event) {
+            event.preventDefault();
+            submit('/cambiarEstadoPropietario/cambiarEstado', 
+                'idNuevoEstado=' + encodeURIComponent(document.getElementById('posEstado').value), 
+                'POST');
+        }
+
+        function mostrar_limpiarFormulario() {
+            inputCiPropietario.value = '';
+            divEstados.innerHTML = '';
+        }
+
+        async function mostrar_exito(text) { await mostrarMensaje(text); }
+
+        async function mostrar_error(text) { await mostrarMensaje(text); }
+
+        async function excepcionDeAplicacion(text) { await mostrarMensaje(text); }
+        
+    </script>
+</body>
+
+</html>

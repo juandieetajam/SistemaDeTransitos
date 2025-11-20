@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tablero de Control del Propietario</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fb;
+      margin: 0;
+      padding: 0;
+      color: #1b1b1b;
+    }
+
+    header {
+      background: #0d3b66;
+      color: white;
+      padding: 20px;
+      font-size: 20px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .container {
+      width: 90%;
+      margin: 20px auto;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      margin-bottom: 20px;
+    }
+
+    .row {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .col {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+
+    th {
+      background: #e8eef6;
+    }
+
+    .btn-danger {
+      background: #d9534f;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .right {
+      text-align: right;
+    }
+
+    .logout {
+      float: right;
+      text-decoration: none;
+      font-weight: bold;
+    }
+  </style>
+  <script src='sse.js'></script>
+</head>
+
+<body>
+  <header>
+    Tablero de control del propietario
+    <button onclick="logout()" class="btn-danger logout">Logout</button>
+  </header>
+
+  <div class="container">
+
+    <div class="card">
+      <h3>Resumen del propietario</h3>
+      <div class="row">
+        <div class="col" id="nombrePropietario"></div>
+        <div class="col" id="estadoPropietario"></div>
+        <div class="col" id="saldoPropietario"></div>
+      </div>
+    </div>
+
+    <div class="row">
+
+      <div class="col card">
+        <h3>Bonificaciones asignadas</h3>
+        <div id="divBonificacionesAsignadas">
+
+        </div>
+      </div>
+
+      <div class="col card">
+        <h3>Vehículos registrados</h3>
+        <div id="divVehiculosRegistrados">
+
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card">
+      <h3>Tránsitos realizados</h3>
+      <div id="divTransitosRealizados">
+
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>Notificaciones del sistema</h3><button class="btn-danger" onclick="borrarNotificaciones()"
+          style="height:40px;">Borrar
+          notificaciones</button>
+      </div>
+      </h3>
+      <div id="divNotificacionesPropietario">
+
+      </div>
+    </div>
+
+  </div>
+
+</body>
+<script src="utilesVista.js"></script>
+<script src="vistaWeb.js"></script>
+<script>
+  urlIniciarVista = "/tableroPropietario/vistaConectada";
+  urlRegistroSSE = "/tableroPropietario/registrarSSE";
+
+
+  const divNombrePropietario = document.getElementById("nombrePropietario");
+  const divEstadoPropietario = document.getElementById("estadoPropietario");
+  const divSaldoPropietario = document.getElementById("saldoPropietario");
+  const divBonificacionesAsignadas = document.getElementById("divBonificacionesAsignadas");
+  const divVehiculosRegistrados = document.getElementById("divVehiculosRegistrados");
+  const divTransitosRealizados = document.getElementById("divTransitosRealizados");
+  const divNotificacionesPropietario = document.getElementById("divNotificacionesPropietario");
+
+  function mostrar_datosPropietario(parametro) {
+    divNombrePropietario.innerHTML = `<strong>Nombre completo</strong><br><br>${parametro.nombre}`;
+    divEstadoPropietario.innerHTML = `<strong>Estado</strong><br><br>${parametro.estado}`;
+    divSaldoPropietario.innerHTML = `<strong>Saldo actual</strong><br><br>$ ${parametro.saldo.toFixed(2)}`;
+
+    if (parametro.bonificacionesPuestos.length > 0) {
+      divBonificacionesAsignadas.innerHTML = crearTablaDesdeJson(parametro.bonificacionesPuestos);
+    } else {
+      divBonificacionesAsignadas.innerHTML = `<p>No hay bonificaciones asignadas</p>`;
+    }
+  }
+
+  function mostrar_vehiculosPropietario(vehiculos) {
+    divVehiculosRegistrados.innerHTML = crearTablaDesdeJson(vehiculos);
+  }
+
+  function mostrar_notificacionesPropietario(notificaciones) {
+    divNotificacionesPropietario.innerHTML = crearTablaDesdeJson(notificaciones);
+  }
+
+  function mostrar_transitosPropietario(transitos) {
+    divTransitosRealizados.innerHTML = crearTablaDesdeJson(transitos);
+  }
+
+  function mostrar_vehiculosPropietarioVacias(parametro) {
+    divVehiculosRegistrados.innerHTML = `<p>${parametro}</p>`;
+  }
+
+  function mostrar_notificacionesVacias(parametro) {
+    divNotificacionesPropietario.innerHTML = `<p>${parametro}</p>`;
+  }
+
+  function mostrar_transitosPropietarioVacio(parametro) {
+    divTransitosRealizados.innerHTML = `<p>${parametro}</p>`;
+  }
+
+  function mostrar_logoutExitoso(parametro) {
+    window.location.href = parametro;
+  }
+
+  function mostrar_usuarioNoAutenticado(parametro) {
+    window.location.href = parametro;
+  }
+
+  async function mostrar_error(text) {
+    await mostrarMensaje(text);
+  }
+
+  async function excepcionDeAplicacion(text) {
+    await mostrarMensaje(text);
+  }
+
+
+
+  function logout() {
+    submit("/acceso/propietario/logout", null);
+  }
+
+  function borrarNotificaciones() {
+    submit("/tableroPropietario/borrarNotificaciones", null);
+  }
+
+  function conexionSSECerrada(event){
+    cerrar();
+  }
+  async function cerrar(){
+    let respuesta = await mostrarConfirmacion("Se ha cerrado la aplicacion en esta ventana", "Intenar volver a abrirla", "Cerrar");
+    if (respuesta) {
+        location.reload();
+    } else {
+        document.body.innerHTML = '';
+    }
+  }
+  
+</script>
+
+</html>
